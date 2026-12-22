@@ -139,6 +139,7 @@ struct History: View {
         if calendarMode {
           calendarList
         } else {
+          historySearch
           let results = log.data.days.filter { day in
             query.isEmpty || day.names.contains { $0.localizedStandardContains(query) }
           }
@@ -156,7 +157,7 @@ struct History: View {
                 }
               }.padding(.vertical, 6)
             }
-          }.searchable(text: $query, prompt: "種目名で履歴を検索")
+          }.scrollDismissesKeyboard(.immediately)
             .overlay {
               if results.isEmpty {
                 if query.isEmpty {
@@ -168,6 +169,7 @@ struct History: View {
             }
         }
       }.navigationTitle("履歴")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
           if calendarMode { Button("今日") { selected = Date() } }
           NavigationLink {
@@ -178,6 +180,31 @@ struct History: View {
         }
     }
   }
+
+  private var historySearch: some View {
+    HStack(spacing: 8) {
+      Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+      TextField("種目名で履歴を検索", text: $query)
+        .submitLabel(.search)
+        .autocorrectionDisabled()
+      if !query.isEmpty {
+        Button {
+          query = ""
+        } label: {
+          Image(systemName: "xmark.circle.fill")
+            .foregroundStyle(.secondary)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+        }.accessibilityLabel("検索語を消去")
+      }
+    }
+    .padding(.leading, 12)
+    .frame(minHeight: 44)
+    .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+    .padding(.horizontal)
+    .padding(.bottom, 8)
+  }
+
   private var calendarList: some View {
     List {
       Section {
