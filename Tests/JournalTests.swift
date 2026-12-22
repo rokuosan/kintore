@@ -62,6 +62,16 @@ import Foundation
     precondition(stats[0].recentDays == 2 && stats[0].recentSets == 3)
     precondition(stats[0].area == "脚・お尻" && stats[1].area == "その他")
     precondition(stats[2].recentDays == 0 && stats[2].dates.count == 1)
+    precondition(sample.needsClassification("カスタム"))
+    precondition(!sample.needsClassification(name))
+    sample.classify("カスタム", as: "背中", manual: false)
+    precondition(sample.exercises(asOf: now)[1].area == "背中")
+    sample.classify("カスタム", as: "腕・体幹", manual: true)
+    sample.classify("カスタム", as: "脚・お尻", manual: false)
+    let saved = try JSONDecoder().decode(Journal.self, from: JSONEncoder().encode(sample))
+    precondition(saved.classifications?["カスタム"] == Classification(area: "腕・体幹", manual: true))
+    sample.classifications?["カスタム"] = nil
+    precondition(sample.needsClassification("カスタム"))
     print("Journal tests passed")
   }
 }

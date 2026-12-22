@@ -3,10 +3,12 @@ import UniformTypeIdentifiers
 
 private struct Archive: FileDocument, Codable {
   static var readableContentTypes: [UTType] { [.json] }
+  let classifications: [String: Classification]?
   let days: [Day]
   let targets: [String: Load]
 
   init(_ data: Journal) {
+    classifications = data.classifications
     days = data.days
     targets = data.targets
   }
@@ -36,12 +38,12 @@ struct Backup: View {
         LabeledContent("目標", value: "\(log.data.targets.count)件")
         Button("ファイルに保存", systemImage: "square.and.arrow.up") { exporting = true }
       } footer: {
-        Text("セット、メモ、目標をJSON形式で書き出します。自宅とジムの情報は含みません。アプリを削除する前に、アプリの外に保存してください。")
+        Text("セット、メモ、目標、部位設定をJSON形式で書き出します。自宅とジムの情報は含みません。アプリを削除する前に、アプリの外に保存してください。")
       }
       Section {
         Button("ファイルから復元", systemImage: "square.and.arrow.down") { importing = true }
       } footer: {
-        Text("現在の記録と目標をバックアップの内容で置き換えます。")
+        Text("現在の記録・目標・部位設定をバックアップの内容で置き換えます。")
       }
     }.navigationTitle("バックアップ")
       .fileExporter(
@@ -73,11 +75,12 @@ struct Backup: View {
           log.update {
             $0.days = archive.days.sorted { $0.date > $1.date }
             $0.targets = archive.targets
+            $0.classifications = archive.classifications
           }
         }
         Button("キャンセル", role: .cancel) {}
       } message: { archive in
-        Text("\(archive.days.count)日分の記録と\(archive.targets.count)件の目標に置き換えます。この操作は取り消せません。")
+        Text("\(archive.days.count)日分の記録と\(archive.targets.count)件の目標、部位設定に置き換えます。この操作は取り消せません。")
       }
   }
 }

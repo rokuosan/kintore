@@ -37,7 +37,28 @@ enum Travel: String, Codable {
   case walk, drive, transit
 }
 
+struct Classification: Codable, Equatable {
+  let area: String
+  let manual: Bool
+}
+
 struct Journal: Codable {
+  var classifications: [String: Classification]?
+
+  func area(for name: String) -> String {
+    classifications?[name]?.area ?? Exercises.standardArea(name) ?? "その他"
+  }
+
+  func needsClassification(_ name: String) -> Bool {
+    classifications?[name] == nil && Exercises.standardArea(name) == nil
+  }
+
+  mutating func classify(_ name: String, as area: String, manual: Bool) {
+    guard Exercises.areas.contains(area), manual || needsClassification(name) else { return }
+    if classifications == nil { classifications = [:] }
+    classifications?[name] = Classification(area: area, manual: manual)
+  }
+
   var days: [Day] = []
   var targets: [String: Load] = [:]
   var home: Place?
@@ -119,6 +140,12 @@ extension Journal {
 }
 
 enum Exercises {
+  static let areas = groups.map(\.0) + ["その他"]
+
+  static func standardArea(_ name: String) -> String? {
+    groups.first { $0.1.contains(name) }?.0
+  }
+
   static let groups = [
     ("胸・肩", ["ベンチプレス", "ダンベルプレス", "腕立て伏せ", "ショルダープレス", "サイドレイズ"]),
     ("背中", ["ラットプルダウン", "懸垂", "シーテッドロー", "デッドリフト"]),
@@ -133,9 +160,7 @@ struct ExerciseStats: Identifiable {
   var dates: [Date] = []
   var recentDays = 0
   var recentSets = 0
-  var area: String {
-    Exercises.groups.first { $0.1.contains(name) }?.0 ?? "その他"
-  }
+  let area: String
 }
 
 extension Journal {
@@ -147,7 +172,7 @@ extension Journal {
       let date = calendar.startOfDay(for: day.date)
       guard date <= today else { continue }
       for (name, sets) in Dictionary(grouping: day.sets, by: \.name) {
-        stats[name, default: ExerciseStats(name: name)].dates.append(day.date)
+        stats[name, default: ExerciseStats(name: name, area: area(for: name))].dates.append(day.date)
         if date >= start {
           stats[name]?.recentDays += 1
           stats[name]?.recentSets += sets.count
