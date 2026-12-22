@@ -126,10 +126,47 @@ struct Summary: View {
 struct History: View {
   @Environment(Log.self) var log
   @State private var selected = Date()
+  @State private var calendarMode = false
+  @State private var query = ""
   private let calendar = Calendar(identifier: .gregorian)
   var body: some View {
     NavigationStack {
-      List {
+      VStack(spacing: 0) {
+        Picker("表示", selection: $calendarMode) {
+          Text("リスト").tag(false)
+          Text("カレンダー").tag(true)
+        }.pickerStyle(.segmented).padding(.horizontal).padding(.vertical, 8)
+        if calendarMode {
+          calendarList
+        } else {
+          let results = log.data.days.filter { day in
+            query.isEmpty || day.names.contains { $0.localizedStandardContains(query) }
+          }
+          List(results) { day in
+            NavigationLink { Workout(date: day.date) } label: {
+              VStack(alignment: .leading, spacing: 6) {
+                Text(day.date, format: .dateTime.year().month().day().weekday()).font(.headline)
+                if !day.names.isEmpty { Text(day.names.joined(separator: "・")) }
+                Text("\(day.sets.count)セット　\(day.volume.formatted()) kg").font(.subheadline).foregroundStyle(Color.pine)
+                if !day.memo.isEmpty { Text(day.memo).lineLimit(2).font(.caption).foregroundStyle(.secondary) }
+              }.padding(.vertical, 6)
+            }
+          }.searchable(text: $query, prompt: "種目名で履歴を検索")
+            .overlay {
+              if results.isEmpty {
+                if query.isEmpty { ContentUnavailableView("まだ記録がありません", systemImage: "dumbbell") }
+                else { ContentUnavailableView.search(text: query) }
+              }
+            }
+        }
+      }.navigationTitle("履歴")
+      .toolbar {
+        if calendarMode { Button("今日") { selected = Date() } }
+      }
+    }
+  }
+  private var calendarList: some View {
+    List {
         Section {
           let month = calendar.dateInterval(of: .month, for: selected)!.start
           HStack {
@@ -161,8 +198,6 @@ struct History: View {
         NavigationLink(log.data.day(selected) == nil ? "この日に記録を追加" : "記録を編集") {
           Workout(date: selected)
         }
-      }.navigationTitle("履歴")
-        .toolbar { Button("今日") { selected = Date() } }
     }
   }
 

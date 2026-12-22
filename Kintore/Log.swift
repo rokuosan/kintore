@@ -102,3 +102,18 @@ struct Journal: Codable {
     }
   }
 }
+
+extension Journal {
+  mutating func move(_ id: UUID, to date: Date) {
+    guard let index = days.firstIndex(where: { $0.id == id }) else { return }
+    var source = days.remove(at: index)
+    if var other = day(date) {
+      other.sets += source.sets
+      other.memo = [other.memo, source.memo].filter { !$0.isEmpty }.joined(separator: "\n")
+      save(other)
+    } else {
+      source.date = date
+      save(source)
+    }
+  }
+}

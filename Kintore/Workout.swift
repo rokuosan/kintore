@@ -98,6 +98,8 @@ struct Workout: View {
   @State private var picking = false
   @State private var editing: Lift?
   @State private var pending: Lift?
+  @State private var moving = false
+  @State private var moved = false
   @State private var memo = ""
   @FocusState private var focused: Bool
 
@@ -190,6 +192,9 @@ struct Workout: View {
     .navigationBarTitleDisplayMode(.inline)
     .scrollDismissesKeyboard(.immediately)
     .toolbar {
+      if log.data.day(date) != nil {
+        Button("記録日を変更", systemImage: "calendar.badge.clock") { moving = true }
+      }
       Button(focused ? "入力完了" : "完了") {
         if focused { focused = false } else { dismiss() }
       }
@@ -199,6 +204,9 @@ struct Workout: View {
       if name.isEmpty {
         if let last = day.sets.last { select(last.name) } else { picking = true }
       }
+    }
+    .sheet(isPresented: $moving, onDismiss: { if moved { dismiss() } }) {
+      ChangeDate(original: day, destination: date) { moved = true }
     }
     .sheet(isPresented: $picking) { ExercisePicker(choose: select) }
     .sheet(item: $editing) { lift in
@@ -321,6 +329,44 @@ struct Goals: View {
             log.update { $0.targets[item.name] = value }
           }
         }
+    }
+  }
+}
+
+private struct ChangeDate: View {
+  @Environment(Log.self) var log
+  @Environment(\.dismiss) var dismiss
+  let original: Day
+  @State var destination: Date
+  let finish: () -> Void
+  @State private var merge = false
+
+  var body: some View {
+    NavigationStack {
+      Form {
+        DatePicker("移動先", selection: $destination, in: ...Date.now, displayedComponents: .date)
+          .datePickerStyle(.graphical)
+        Text("この日の全セットとメモをまとめて移動します。").font(.footnote)
+      }.navigationTitle("記録日を変更").navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+          ToolbarItem(placement: .cancellationAction) { Button("キャンセル") { dismiss() } }
+          ToolbarItem(placement: .confirmationAction) {
+            Button("移動") {
+              if log.data.day(destination) != nil { merge = true } else { move() }
+            }.disabled(Calendar.current.isDate(destination, inSameDayAs: original.date))
+          }
+        }
+        .alert("移動先に記録があります", isPresented: $merge) {
+          Button("まとめる") { move() }
+          Button("キャンセル", role: .cancel) {}
+        } message: { Text("移動先のセットとメモの末尾に追加します。") }
+    }
+  }
+
+  func move() {
+    if log.update({ $0.move(original.id, to: destination) }) {
+      finish()
+      dismiss()
     }
   }
 }

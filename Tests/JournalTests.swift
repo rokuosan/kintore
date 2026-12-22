@@ -27,6 +27,21 @@ import Foundation
     precondition(restored.data.day(Calendar.current.startOfDay(for: now))?.volume == 450)
     precondition(restored.data.previous(name, before: now).first?.id == lift.id)
     precondition(restored.data.targets[name] == target)
+    var journal = restored.data
+    journal.days[0].memo = "A"
+    journal.days[1].memo = "B"
+    let earlier = Calendar.current.date(byAdding: .day, value: -2, to: now)!
+    journal.move(today.id, to: earlier)
+    precondition(journal.days.last?.id == today.id && journal.day(now) == nil)
+    journal.move(today.id, to: yesterday)
+    precondition(journal.days.count == 1 && journal.days[0].volume == 790)
+    precondition(journal.days[0].memo == "B\nA")
+    let legacy = Data(#"{"days":[],"targets":{},"walking":false}"#.utf8)
+    var upgrade = try JSONDecoder().decode(Journal.self, from: legacy)
+    precondition(upgrade.mode == .drive)
+    upgrade.travel = .transit
+    let decoded = try JSONDecoder().decode(Journal.self, from: JSONEncoder().encode(upgrade))
+    precondition(decoded.mode == .transit)
     today.sets.removeAll()
     precondition(restored.update { $0.save(today) })
     precondition(Log(url: url).data.days.map(\.id) == [old.id])
