@@ -24,17 +24,25 @@ private enum Stop: String, Identifiable {
 private struct Trip: Equatable {
   let home: Place?
   let gym: Place?
-  let walking: Bool
+  let mode: Travel
   let arrival: Date
   let refresh: Date
 
-  func duration(arriving: Bool) async throws -> TimeInterval {
+  var launchMode: String {
+    switch mode {
+    case .walk: MKLaunchOptionsDirectionsModeWalking
+    case .drive: MKLaunchOptionsDirectionsModeDriving
+    case .transit: MKLaunchOptionsDirectionsModeTransit
+    }
+  }
+
+  func estimate(arriving: Bool) async throws -> MKDirections.ETAResponse {
     let request = MKDirections.Request()
     request.source = home?.item
     request.destination = gym?.item
-    request.transportType = walking ? .walking : .automobile
+    request.transportType = mode == .transit ? .transit : mode == .walk ? .walking : .automobile
     if arriving { request.arrivalDate = arrival } else { request.departureDate = Date() }
-    return try await MKDirections(request: request).calculateETA().expectedTravelTime
+    return try await MKDirections(request: request).calculateETA()
   }
 }
 
@@ -44,13 +52,13 @@ struct Commute: View {
   @State private var stop: Stop?
   @State private var arrival = Date().addingTimeInterval(3600)
   @State private var refresh = Date()
-  @State private var duration: TimeInterval?
-  @State private var planned: TimeInterval?
+  @State private var estimate: MKDirections.ETAResponse?
+  @State private var planned: Date?
   @State private var loading = false
 
   private var trip: Trip {
     Trip(
-      home: log.data.home, gym: log.data.gym, walking: log.data.walking, arrival: arrival,
+      home: log.data.home, gym: log.data.gym, mode: log.data.mode, arrival: arrival,
       refresh: refresh)
   }
 
@@ -68,18 +76,19 @@ struct Commute: View {
             Picker(
               "移動手段",
               selection: Binding(
-                get: { trip.walking },
+                get: { trip.mode },
                 set: { value in
-                  log.update { $0.walking = value }
+                  log.update { $0.travel = value }
                 })
             ) {
-              Label("徒歩", systemImage: "figure.walk").tag(true)
-              Label("車", systemImage: "car.fill").tag(false)
+              Label("徒歩", systemImage: "figure.walk").tag(Travel.walk)
+              Label("車", systemImage: "car.fill").tag(Travel.drive)
+              Label("公共交通", systemImage: "tram.fill").tag(Travel.transit)
             }.pickerStyle(.segmented)
-            if let duration {
-              TimelineView(.everyMinute) { context in
-                time(
-                  "到着予定 · 約\(Int(ceil(duration / 60)))分", context.date.addingTimeInterval(duration))
+            if let estimate {
+              time("到着予定", estimate.expectedArrivalDate)
+              if trip.mode == .transit {
+                time("出発予定", estimate.expectedDepartureDate)
               }
             } else if loading {
               ProgressView()
@@ -90,8 +99,7 @@ struct Commute: View {
               MKMapItem.openMaps(
                 with: [home.item, gym.item],
                 launchOptions: [
-                  MKLaunchOptionsDirectionsModeKey: trip.walking
-                    ? MKLaunchOptionsDirectionsModeWalking : MKLaunchOptionsDirectionsModeDriving
+                  MKLaunchOptionsDirectionsModeKey: trip.launchMode
                 ])
             }
           } header: {
@@ -99,33 +107,41 @@ struct Commute: View {
           }
           Section {
             DatePicker("到着希望", selection: $arrival, in: Date.now...)
-            if let estimate = planned ?? duration {
-              let leave = arrival.addingTimeInterval(-estimate)
+            if let leave = planned {
               time("出発の目安", leave)
               if leave < Date() { Text("希望時刻に間に合わない可能性があります。").foregroundStyle(.orange) }
             }
           } footer: {
-            Text("所要時間は目安です。指定時刻の予測がない場合は現在の所要時間で計算します。")
+            Text(trip.mode == .transit ? "時刻が表示されない場合は、マップで到着希望時刻を指定してください。乗り換えや運行状況もマップで確認できます。" : "所要時間は目安です。指定時刻の予測がない場合は現在の所要時間で計算します。")
           }
         }
       }.navigationTitle("ジムへ")
         .toolbar { Button("再計算", systemImage: "arrow.clockwise") { refresh = Date() } }
         .onChange(of: phase) { _, new in if new == .active { refresh = Date() } }
         .onAppear { refresh = Date() }
+        .task {
+          while !Task.isCancelled {
+            do { try await Task.sleep(for: .seconds(60)) } catch { return }
+            if phase == .active { refresh = Date() }
+          }
+        }
         .task(id: trip) { [trip] in
-          duration = nil
+          estimate = nil
           planned = nil
           guard trip.home != nil, trip.gym != nil else { return }
           loading = true
           do { try await Task.sleep(for: .milliseconds(450)) } catch { return }
-          let current = try? await trip.duration(arriving: false)
+          let current = try? await trip.estimate(arriving: false)
           guard !Task.isCancelled else { return }
-          duration = current
+          estimate = current
           loading = false
-          if current != nil && !trip.walking {
-            let future = try? await trip.duration(arriving: true)
+          if trip.mode != .walk {
+            let future = try? await trip.estimate(arriving: true)
             guard !Task.isCancelled else { return }
-            planned = future
+            planned = future?.expectedDepartureDate
+          }
+          if planned == nil, trip.mode != .transit, let current {
+            planned = trip.arrival.addingTimeInterval(-current.expectedTravelTime)
           }
         }
         .sheet(item: $stop) { choice in

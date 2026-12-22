@@ -33,12 +33,18 @@ struct Place: Codable, Equatable {
   var longitude: Double
 }
 
+enum Travel: String, Codable {
+  case walk, drive, transit
+}
+
 struct Journal: Codable {
   var days: [Day] = []
   var targets: [String: Load] = [:]
   var home: Place?
   var gym: Place?
   var walking = true
+  var travel: Travel?
+  var mode: Travel { travel ?? (walking ? .walk : .drive) }
 
   func day(_ date: Date) -> Day? {
     days.first { Calendar.current.isDate($0.date, inSameDayAs: date) }
