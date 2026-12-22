@@ -27,10 +27,12 @@ struct ExercisePicker: View {
             Section(group.0) { ForEach(names, id: \.self) { row($0) } }
           }
         }
-      }.searchable(text: $query, prompt: "検索・新しい種目名を入力")
-        .navigationDestination(item: $guide) { ExerciseGuide(name: $0) }
-        .navigationTitle("種目を選ぶ").navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("閉じる") { dismiss() } }
+      }.searchable(
+        text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "検索・新しい種目名を入力"
+      )
+      .navigationDestination(item: $guide) { ExerciseGuide(name: $0) }
+      .navigationTitle("種目を選ぶ").navigationBarTitleDisplayMode(.inline)
+      .toolbar { Button("閉じる") { dismiss() } }
     }
   }
   func row(_ name: String) -> some View {

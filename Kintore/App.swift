@@ -128,6 +128,7 @@ struct History: View {
   @State private var selected = Date()
   @State private var calendarMode = false
   @State private var query = ""
+  @State private var searching = false
   private let calendar = Calendar(identifier: .gregorian)
   var body: some View {
     NavigationStack {
@@ -139,70 +140,64 @@ struct History: View {
         if calendarMode {
           calendarList
         } else {
-          historySearch
-          let results = log.data.days.filter { day in
-            query.isEmpty || day.names.contains { $0.localizedStandardContains(query) }
-          }
-          List(results) { day in
-            NavigationLink {
-              Workout(date: day.date)
-            } label: {
-              VStack(alignment: .leading, spacing: 6) {
-                Text(day.date, format: .dateTime.year().month().day().weekday()).font(.headline)
-                if !day.names.isEmpty { Text(day.names.joined(separator: "・")) }
-                Text("\(day.sets.count)セット　\(day.volume.formatted()) kg").font(.subheadline)
-                  .foregroundStyle(Color.pine)
-                if !day.memo.isEmpty {
-                  Text(day.memo).lineLimit(2).font(.caption).foregroundStyle(.secondary)
-                }
-              }.padding(.vertical, 6)
-            }
-          }.scrollDismissesKeyboard(.immediately)
-            .overlay {
-              if results.isEmpty {
-                if query.isEmpty {
-                  ContentUnavailableView("まだ記録がありません", systemImage: "dumbbell")
-                } else {
-                  ContentUnavailableView.search(text: query)
-                }
-              }
-            }
+          historyList(filter: "")
         }
       }.navigationTitle("履歴")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-          if calendarMode { Button("今日") { selected = Date() } }
+          if calendarMode {
+            Button("今日") { selected = Date() }
+          } else {
+            Button("履歴を検索", systemImage: "magnifyingglass") { searching = true }
+          }
           NavigationLink {
             Backup()
           } label: {
             Label("バックアップ", systemImage: "externaldrive")
           }
         }
+        .sheet(isPresented: $searching) {
+          NavigationStack {
+            historyList(filter: query)
+              .navigationTitle("履歴を検索")
+              .navigationBarTitleDisplayMode(.inline)
+              .searchable(
+                text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "種目名"
+              )
+              .toolbar { Button("閉じる") { searching = false } }
+          }
+        }
     }
   }
 
-  private var historySearch: some View {
-    HStack(spacing: 8) {
-      Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-      TextField("種目名で履歴を検索", text: $query)
-        .submitLabel(.search)
-        .autocorrectionDisabled()
-      if !query.isEmpty {
-        Button {
-          query = ""
-        } label: {
-          Image(systemName: "xmark.circle.fill")
-            .foregroundStyle(.secondary)
-            .frame(width: 44, height: 44)
-            .contentShape(Rectangle())
-        }.accessibilityLabel("検索語を消去")
-      }
+  private func historyList(filter query: String) -> some View {
+    let results = log.data.days.filter { day in
+      query.isEmpty || day.names.contains { $0.localizedStandardContains(query) }
     }
-    .padding(.leading, 12)
-    .frame(minHeight: 44)
-    .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
-    .padding(.horizontal)
-    .padding(.bottom, 8)
+    return List(results) { day in
+      NavigationLink {
+        Workout(date: day.date)
+      } label: {
+        VStack(alignment: .leading, spacing: 6) {
+          Text(day.date, format: .dateTime.year().month().day().weekday()).font(.headline)
+          if !day.names.isEmpty { Text(day.names.joined(separator: "・")) }
+          Text("\(day.sets.count)セット　\(day.volume.formatted()) kg").font(.subheadline)
+            .foregroundStyle(Color.pine)
+          if !day.memo.isEmpty {
+            Text(day.memo).lineLimit(2).font(.caption).foregroundStyle(.secondary)
+          }
+        }.padding(.vertical, 6)
+      }
+    }.scrollDismissesKeyboard(.immediately)
+      .overlay {
+        if results.isEmpty {
+          if query.isEmpty {
+            ContentUnavailableView("まだ記録がありません", systemImage: "dumbbell")
+          } else {
+            ContentUnavailableView.search(text: query)
+          }
+        }
+      }
   }
 
   private var calendarList: some View {
