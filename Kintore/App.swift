@@ -143,61 +143,74 @@ struct History: View {
             query.isEmpty || day.names.contains { $0.localizedStandardContains(query) }
           }
           List(results) { day in
-            NavigationLink { Workout(date: day.date) } label: {
+            NavigationLink {
+              Workout(date: day.date)
+            } label: {
               VStack(alignment: .leading, spacing: 6) {
                 Text(day.date, format: .dateTime.year().month().day().weekday()).font(.headline)
                 if !day.names.isEmpty { Text(day.names.joined(separator: "・")) }
-                Text("\(day.sets.count)セット　\(day.volume.formatted()) kg").font(.subheadline).foregroundStyle(Color.pine)
-                if !day.memo.isEmpty { Text(day.memo).lineLimit(2).font(.caption).foregroundStyle(.secondary) }
+                Text("\(day.sets.count)セット　\(day.volume.formatted()) kg").font(.subheadline)
+                  .foregroundStyle(Color.pine)
+                if !day.memo.isEmpty {
+                  Text(day.memo).lineLimit(2).font(.caption).foregroundStyle(.secondary)
+                }
               }.padding(.vertical, 6)
             }
           }.searchable(text: $query, prompt: "種目名で履歴を検索")
             .overlay {
               if results.isEmpty {
-                if query.isEmpty { ContentUnavailableView("まだ記録がありません", systemImage: "dumbbell") }
-                else { ContentUnavailableView.search(text: query) }
+                if query.isEmpty {
+                  ContentUnavailableView("まだ記録がありません", systemImage: "dumbbell")
+                } else {
+                  ContentUnavailableView.search(text: query)
+                }
               }
             }
         }
       }.navigationTitle("履歴")
-      .toolbar {
-        if calendarMode { Button("今日") { selected = Date() } }
-      }
+        .toolbar {
+          if calendarMode { Button("今日") { selected = Date() } }
+          NavigationLink {
+            Backup()
+          } label: {
+            Label("バックアップ", systemImage: "externaldrive")
+          }
+        }
     }
   }
   private var calendarList: some View {
     List {
-        Section {
-          let month = calendar.dateInterval(of: .month, for: selected)!.start
-          HStack {
-            Button("前月", systemImage: "chevron.left") { move(-1) }
-            Spacer()
-            Text(month, format: .dateTime.year().month()).font(.headline)
-            Spacer()
-            Button("翌月", systemImage: "chevron.right") { move(1) }
-              .disabled(calendar.isDate(month, equalTo: Date(), toGranularity: .month))
-          }.buttonStyle(.borderless).labelStyle(.iconOnly)
-          LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
-            ForEach(Array("日月火水木金土"), id: \.self) {
-              Text(String($0)).font(.caption).foregroundStyle(.secondary)
+      Section {
+        let month = calendar.dateInterval(of: .month, for: selected)!.start
+        HStack {
+          Button("前月", systemImage: "chevron.left") { move(-1) }
+          Spacer()
+          Text(month, format: .dateTime.year().month()).font(.headline)
+          Spacer()
+          Button("翌月", systemImage: "chevron.right") { move(1) }
+            .disabled(calendar.isDate(month, equalTo: Date(), toGranularity: .month))
+        }.buttonStyle(.borderless).labelStyle(.iconOnly)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
+          ForEach(Array("日月火水木金土"), id: \.self) {
+            Text(String($0)).font(.caption).foregroundStyle(.secondary)
+          }
+          let offset = calendar.component(.weekday, from: month) - 1
+          let count = calendar.range(of: .day, in: .month, for: month)!.count
+          ForEach(0..<(count + offset), id: \.self) { index in
+            if index < offset {
+              Color.clear.frame(height: 1)
+            } else {
+              cell(calendar.date(byAdding: .day, value: index - offset, to: month)!)
             }
-            let offset = calendar.component(.weekday, from: month) - 1
-            let count = calendar.range(of: .day, in: .month, for: month)!.count
-            ForEach(0..<(count + offset), id: \.self) { index in
-              if index < offset {
-                Color.clear.frame(height: 1)
-              } else {
-                cell(calendar.date(byAdding: .day, value: index - offset, to: month)!)
-              }
-            }
-          }.padding(.vertical, 6)
-        }
-        if let day = log.data.day(selected) {
-          Summary(day: day, title: "\(day.sets.count)セット · 総負荷 \(day.volume.formatted()) kg")
-        }
-        NavigationLink(log.data.day(selected) == nil ? "この日に記録を追加" : "記録を編集") {
-          Workout(date: selected)
-        }
+          }
+        }.padding(.vertical, 6)
+      }
+      if let day = log.data.day(selected) {
+        Summary(day: day, title: "\(day.sets.count)セット · 総負荷 \(day.volume.formatted()) kg")
+      }
+      NavigationLink(log.data.day(selected) == nil ? "この日に記録を追加" : "記録を編集") {
+        Workout(date: selected)
+      }
     }
   }
 

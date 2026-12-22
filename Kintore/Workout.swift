@@ -41,7 +41,9 @@ struct ExercisePicker: View {
       } label: {
         Text(name).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
       }.buttonStyle(.plain)
-      Button { guide = name } label: {
+      Button {
+        guide = name
+      } label: {
         Image(systemName: "info.circle").frame(width: 38, height: 38)
       }.buttonStyle(.borderless).accessibilityLabel("\(name)を調べる")
     }
@@ -128,7 +130,9 @@ struct Workout: View {
           }
         }
         if !name.isEmpty {
-          NavigationLink { ExerciseGuide(name: name) } label: {
+          NavigationLink {
+            ExerciseGuide(name: name)
+          } label: {
             Label("種目のやり方を調べる", systemImage: "sparkles")
           }
           let previous = log.data.previous(name, before: date)
@@ -371,7 +375,9 @@ private struct ChangeDate: View {
         .alert("移動先に記録があります", isPresented: $merge) {
           Button("まとめる") { move() }
           Button("キャンセル", role: .cancel) {}
-        } message: { Text("移動先のセットとメモの末尾に追加します。") }
+        } message: {
+          Text("移動先のセットとメモの末尾に追加します。")
+        }
     }
   }
 

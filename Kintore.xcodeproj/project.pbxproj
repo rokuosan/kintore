@@ -13,6 +13,7 @@
 		A30CDF805ADFC4890F15E31E /* ExerciseGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CBA43D116DC4DBBB230A4E3 /* ExerciseGuide.swift */; };
 		B0B06FABA8C5539FA8E792D4 /* Workout.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD86A9DD07AA36296B33E188 /* Workout.swift */; };
 		B0C97FFE4F1E0845F48AFE92 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 27B5F908E567E99F01FC278C /* Assets.xcassets */; };
+		FA4B06A49AE09AE3CA5CA5EB /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF3FF0EB6542E79F3488CB75 /* Backup.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +22,7 @@
 		3CBA43D116DC4DBBB230A4E3 /* ExerciseGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseGuide.swift; sourceTree = "<group>"; };
 		82ACC8A78488AB4842539966 /* Commute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Commute.swift; sourceTree = "<group>"; };
 		A475B6626C7FC311D2006393 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		AF3FF0EB6542E79F3488CB75 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
 		BD86A9DD07AA36296B33E188 /* Workout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workout.swift; sourceTree = "<group>"; };
 		FBDAFF78716B1EFA8D6B9ED0 /* Log.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -47,6 +49,7 @@
 			children = (
 				A475B6626C7FC311D2006393 /* App.swift */,
 				27B5F908E567E99F01FC278C /* Assets.xcassets */,
+				AF3FF0EB6542E79F3488CB75 /* Backup.swift */,
 				82ACC8A78488AB4842539966 /* Commute.swift */,
 				3CBA43D116DC4DBBB230A4E3 /* ExerciseGuide.swift */,
 				FBDAFF78716B1EFA8D6B9ED0 /* Log.swift */,
@@ -126,6 +129,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6CF8B214D6644108E62C59AC /* App.swift in Sources */,
+				FA4B06A49AE09AE3CA5CA5EB /* Backup.swift in Sources */,
 				35672D500993D1E7A294CE93 /* Commute.swift in Sources */,
 				A30CDF805ADFC4890F15E31E /* ExerciseGuide.swift in Sources */,
 				53F711B83D03C42CC8CC7171 /* Log.swift in Sources */,
