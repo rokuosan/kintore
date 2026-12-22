@@ -21,6 +21,7 @@ extension Color {
         Tab("ジム", systemImage: "map") { Commute() }
       }
       .environment(log)
+      .modifier(AutomaticClassification(log: log))
       .tint(.pine)
       .environment(\.locale, Locale(identifier: "ja_JP"))
       .storageAlert(log)

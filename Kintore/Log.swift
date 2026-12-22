@@ -172,7 +172,8 @@ extension Journal {
       let date = calendar.startOfDay(for: day.date)
       guard date <= today else { continue }
       for (name, sets) in Dictionary(grouping: day.sets, by: \.name) {
-        stats[name, default: ExerciseStats(name: name, area: area(for: name))].dates.append(day.date)
+        stats[name, default: ExerciseStats(name: name, area: area(for: name))].dates.append(
+          day.date)
         if date >= start {
           stats[name]?.recentDays += 1
           stats[name]?.recentSets += sets.count

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		11A6F5B1C3EEC1BB3DA89D43 /* AreaClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 155039780BD07C0DA91CF4F2 /* AreaClassifier.swift */; };
 		35672D500993D1E7A294CE93 /* Commute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82ACC8A78488AB4842539966 /* Commute.swift */; };
 		53F711B83D03C42CC8CC7171 /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBDAFF78716B1EFA8D6B9ED0 /* Log.swift */; };
 		6CF8B214D6644108E62C59AC /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A475B6626C7FC311D2006393 /* App.swift */; };
@@ -18,6 +19,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		155039780BD07C0DA91CF4F2 /* AreaClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaClassifier.swift; sourceTree = "<group>"; };
 		22AD048A0E2117DF58061458 /* Kintore.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Kintore.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		27B5F908E567E99F01FC278C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3CBA43D116DC4DBBB230A4E3 /* ExerciseGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseGuide.swift; sourceTree = "<group>"; };
@@ -50,6 +52,7 @@
 			isa = PBXGroup;
 			children = (
 				A475B6626C7FC311D2006393 /* App.swift */,
+				155039780BD07C0DA91CF4F2 /* AreaClassifier.swift */,
 				27B5F908E567E99F01FC278C /* Assets.xcassets */,
 				AF3FF0EB6542E79F3488CB75 /* Backup.swift */,
 				82ACC8A78488AB4842539966 /* Commute.swift */,
@@ -132,6 +135,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6CF8B214D6644108E62C59AC /* App.swift in Sources */,
+				11A6F5B1C3EEC1BB3DA89D43 /* AreaClassifier.swift in Sources */,
 				FA4B06A49AE09AE3CA5CA5EB /* Backup.swift in Sources */,
 				35672D500993D1E7A294CE93 /* Commute.swift in Sources */,
 				A30CDF805ADFC4890F15E31E /* ExerciseGuide.swift in Sources */,

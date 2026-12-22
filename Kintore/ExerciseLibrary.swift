@@ -83,7 +83,7 @@ struct ExerciseLibrary: View {
     } header: {
       Text("直近4週間のセット数")
     } footer: {
-      Text("部位をタップして絞り込み。各種目は主な部位に1回だけ集計し、自分で追加した種目は「その他」に含めます。")
+      Text("部位をタップして絞り込み。各種目は主な部位に集計します。種目の詳細から部位を変更できます。")
     }
   }
 
@@ -96,7 +96,11 @@ struct ExerciseLibrary: View {
             ExerciseDetail(name: item.name)
           } label: {
             VStack(alignment: .leading, spacing: 6) {
-              Text(item.name).font(.headline)
+              HStack {
+                Text(item.name).font(.headline)
+                Spacer()
+                Text(item.area).font(.caption).foregroundStyle(.secondary)
+              }
               if item.recentDays > 0 {
                 Text("\(item.recentDays)日 · \(item.recentSets)セット").foregroundStyle(Color.pine)
               }
@@ -119,6 +123,7 @@ private struct ExerciseDetail: View {
   let name: String
   var body: some View {
     List {
+      AreaPicker(name: name)
       NavigationLink {
         ExerciseGuide(name: name)
       } label: {
