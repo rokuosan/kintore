@@ -4,6 +4,7 @@ struct ExercisePicker: View {
   @Environment(Log.self) var log
   @Environment(\.dismiss) var dismiss
   @State private var query = ""
+  @State private var guide: String?
   let choose: (String) -> Void
   private let groups = [
     ("胸・肩", ["ベンチプレス", "ダンベルプレス", "腕立て伏せ", "ショルダープレス", "サイドレイズ"]),
@@ -15,7 +16,7 @@ struct ExercisePicker: View {
     NavigationStack {
       let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
       List {
-        if !term.isEmpty { row(term) }
+        if !term.isEmpty { Section("入力した種目") { row(term) } }
         let recent = (log.data.days.flatMap(\.names) + log.data.targets.keys.sorted())
           .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         ForEach([("最近の種目・目標", recent)] + groups, id: \.0) { group in
@@ -27,15 +28,23 @@ struct ExercisePicker: View {
           }
         }
       }.searchable(text: $query, prompt: "検索・新しい種目名を入力")
+        .navigationDestination(item: $guide) { ExerciseGuide(name: $0) }
         .navigationTitle("種目を選ぶ").navigationBarTitleDisplayMode(.inline)
         .toolbar { Button("閉じる") { dismiss() } }
     }
   }
   func row(_ name: String) -> some View {
-    Button(name) {
-      choose(name)
-      dismiss()
-    }.foregroundStyle(.primary)
+    HStack {
+      Button {
+        choose(name)
+        dismiss()
+      } label: {
+        Text(name).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+      }.buttonStyle(.plain)
+      Button { guide = name } label: {
+        Image(systemName: "info.circle").frame(width: 38, height: 38)
+      }.buttonStyle(.borderless).accessibilityLabel("\(name)を調べる")
+    }
   }
 }
 
@@ -119,6 +128,9 @@ struct Workout: View {
           }
         }
         if !name.isEmpty {
+          NavigationLink { ExerciseGuide(name: name) } label: {
+            Label("種目のやり方を調べる", systemImage: "sparkles")
+          }
           let previous = log.data.previous(name, before: date)
           if !previous.isEmpty {
             Text("前回　" + previous.map(\.load.label).joined(separator: " / "))

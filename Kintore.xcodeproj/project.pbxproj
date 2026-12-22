@@ -10,6 +10,7 @@
 		35672D500993D1E7A294CE93 /* Commute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82ACC8A78488AB4842539966 /* Commute.swift */; };
 		53F711B83D03C42CC8CC7171 /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBDAFF78716B1EFA8D6B9ED0 /* Log.swift */; };
 		6CF8B214D6644108E62C59AC /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A475B6626C7FC311D2006393 /* App.swift */; };
+		A30CDF805ADFC4890F15E31E /* ExerciseGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CBA43D116DC4DBBB230A4E3 /* ExerciseGuide.swift */; };
 		B0B06FABA8C5539FA8E792D4 /* Workout.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD86A9DD07AA36296B33E188 /* Workout.swift */; };
 		B0C97FFE4F1E0845F48AFE92 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 27B5F908E567E99F01FC278C /* Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -17,6 +18,7 @@
 /* Begin PBXFileReference section */
 		22AD048A0E2117DF58061458 /* Kintore.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Kintore.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		27B5F908E567E99F01FC278C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3CBA43D116DC4DBBB230A4E3 /* ExerciseGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseGuide.swift; sourceTree = "<group>"; };
 		82ACC8A78488AB4842539966 /* Commute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Commute.swift; sourceTree = "<group>"; };
 		A475B6626C7FC311D2006393 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		BD86A9DD07AA36296B33E188 /* Workout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workout.swift; sourceTree = "<group>"; };
@@ -46,6 +48,7 @@
 				A475B6626C7FC311D2006393 /* App.swift */,
 				27B5F908E567E99F01FC278C /* Assets.xcassets */,
 				82ACC8A78488AB4842539966 /* Commute.swift */,
+				3CBA43D116DC4DBBB230A4E3 /* ExerciseGuide.swift */,
 				FBDAFF78716B1EFA8D6B9ED0 /* Log.swift */,
 				BD86A9DD07AA36296B33E188 /* Workout.swift */,
 			);
@@ -124,6 +127,7 @@
 			files = (
 				6CF8B214D6644108E62C59AC /* App.swift in Sources */,
 				35672D500993D1E7A294CE93 /* Commute.swift in Sources */,
+				A30CDF805ADFC4890F15E31E /* ExerciseGuide.swift in Sources */,
 				53F711B83D03C42CC8CC7171 /* Log.swift in Sources */,
 				B0B06FABA8C5539FA8E792D4 /* Workout.swift in Sources */,
 			);
