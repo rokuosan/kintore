@@ -13,6 +13,7 @@
 		A30CDF805ADFC4890F15E31E /* ExerciseGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CBA43D116DC4DBBB230A4E3 /* ExerciseGuide.swift */; };
 		B0B06FABA8C5539FA8E792D4 /* Workout.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD86A9DD07AA36296B33E188 /* Workout.swift */; };
 		B0C97FFE4F1E0845F48AFE92 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 27B5F908E567E99F01FC278C /* Assets.xcassets */; };
+		DCFBF2B27B2D48B875DED5B9 /* ExerciseLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = D94FF403F6FA3BAA6CA1C650 /* ExerciseLibrary.swift */; };
 		FA4B06A49AE09AE3CA5CA5EB /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF3FF0EB6542E79F3488CB75 /* Backup.swift */; };
 /* End PBXBuildFile section */
 
@@ -24,6 +25,7 @@
 		A475B6626C7FC311D2006393 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		AF3FF0EB6542E79F3488CB75 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
 		BD86A9DD07AA36296B33E188 /* Workout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workout.swift; sourceTree = "<group>"; };
+		D94FF403F6FA3BAA6CA1C650 /* ExerciseLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseLibrary.swift; sourceTree = "<group>"; };
 		FBDAFF78716B1EFA8D6B9ED0 /* Log.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -52,6 +54,7 @@
 				AF3FF0EB6542E79F3488CB75 /* Backup.swift */,
 				82ACC8A78488AB4842539966 /* Commute.swift */,
 				3CBA43D116DC4DBBB230A4E3 /* ExerciseGuide.swift */,
+				D94FF403F6FA3BAA6CA1C650 /* ExerciseLibrary.swift */,
 				FBDAFF78716B1EFA8D6B9ED0 /* Log.swift */,
 				BD86A9DD07AA36296B33E188 /* Workout.swift */,
 			);
@@ -132,6 +135,7 @@
 				FA4B06A49AE09AE3CA5CA5EB /* Backup.swift in Sources */,
 				35672D500993D1E7A294CE93 /* Commute.swift in Sources */,
 				A30CDF805ADFC4890F15E31E /* ExerciseGuide.swift in Sources */,
+				DCFBF2B27B2D48B875DED5B9 /* ExerciseLibrary.swift in Sources */,
 				53F711B83D03C42CC8CC7171 /* Log.swift in Sources */,
 				B0B06FABA8C5539FA8E792D4 /* Workout.swift in Sources */,
 			);

@@ -117,3 +117,47 @@ extension Journal {
     }
   }
 }
+
+enum Exercises {
+  static let groups = [
+    ("胸・肩", ["ベンチプレス", "ダンベルプレス", "腕立て伏せ", "ショルダープレス", "サイドレイズ"]),
+    ("背中", ["ラットプルダウン", "懸垂", "シーテッドロー", "デッドリフト"]),
+    ("脚・お尻", ["スクワット", "レッグプレス", "レッグカール", "レッグエクステンション", "ヒップスラスト"]),
+    ("腕・体幹", ["ダンベルカール", "トライセプスプレスダウン", "クランチ", "レッグレイズ"]),
+  ]
+}
+
+struct ExerciseStats: Identifiable {
+  let name: String
+  var id: String { name }
+  var dates: [Date] = []
+  var recentDays = 0
+  var recentSets = 0
+  var area: String {
+    Exercises.groups.first { $0.1.contains(name) }?.0 ?? "その他"
+  }
+}
+
+extension Journal {
+  func exercises(asOf now: Date, calendar: Calendar = .current) -> [ExerciseStats] {
+    let today = calendar.startOfDay(for: now)
+    let start = calendar.date(byAdding: .day, value: -27, to: today)!
+    var stats: [String: ExerciseStats] = [:]
+    for day in days {
+      let date = calendar.startOfDay(for: day.date)
+      guard date <= today else { continue }
+      for (name, sets) in Dictionary(grouping: day.sets, by: \.name) {
+        stats[name, default: ExerciseStats(name: name)].dates.append(day.date)
+        if date >= start {
+          stats[name]?.recentDays += 1
+          stats[name]?.recentSets += sets.count
+        }
+      }
+    }
+    return stats.values.sorted {
+      if $0.recentDays != $1.recentDays { return $0.recentDays > $1.recentDays }
+      if $0.dates.first != $1.dates.first { return $0.dates[0] > $1.dates[0] }
+      return $0.name < $1.name
+    }
+  }
+}

@@ -16,6 +16,7 @@ extension Color {
       TabView {
         Tab("今日", systemImage: "dumbbell.fill") { Dashboard() }
         Tab("履歴", systemImage: "calendar") { History() }
+        Tab("種目", systemImage: "chart.bar.fill") { ExerciseLibrary() }
         Tab("目標", systemImage: "scope") { Goals() }
         Tab("ジム", systemImage: "map") { Commute() }
       }

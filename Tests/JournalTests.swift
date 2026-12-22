@@ -51,6 +51,17 @@ import Foundation
     precondition(!broken.update { $0.save(old) })
     let preserved = try Data(contentsOf: url)
     precondition(preserved == invalid)
+    var sample = Journal()
+    let boundary = Calendar.current.date(byAdding: .day, value: -27, to: now)!
+    let prior = Calendar.current.date(byAdding: .day, value: -28, to: now)!
+    sample.save(Day(date: now, sets: [lift, lift, Lift(name: "カスタム", load: Load())]))
+    sample.save(Day(date: boundary, sets: [lift]))
+    sample.save(Day(date: prior, sets: [Lift(name: "懸垂", load: Load())]))
+    let stats = sample.exercises(asOf: now)
+    precondition(stats.count == 3 && stats[0].name == name)
+    precondition(stats[0].recentDays == 2 && stats[0].recentSets == 3)
+    precondition(stats[0].area == "脚・お尻" && stats[1].area == "その他")
+    precondition(stats[2].recentDays == 0 && stats[2].dates.count == 1)
     print("Journal tests passed")
   }
 }

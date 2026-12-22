@@ -6,12 +6,6 @@ struct ExercisePicker: View {
   @State private var query = ""
   @State private var guide: String?
   let choose: (String) -> Void
-  private let groups = [
-    ("胸・肩", ["ベンチプレス", "ダンベルプレス", "腕立て伏せ", "ショルダープレス", "サイドレイズ"]),
-    ("背中", ["ラットプルダウン", "懸垂", "シーテッドロー", "デッドリフト"]),
-    ("脚・お尻", ["スクワット", "レッグプレス", "レッグカール", "レッグエクステンション", "ヒップスラスト"]),
-    ("腕・体幹", ["ダンベルカール", "トライセプスプレスダウン", "クランチ", "レッグレイズ"]),
-  ]
   var body: some View {
     NavigationStack {
       let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -19,7 +13,7 @@ struct ExercisePicker: View {
         if !term.isEmpty { Section("入力した種目") { row(term) } }
         let recent = (log.data.days.flatMap(\.names) + log.data.targets.keys.sorted())
           .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-        ForEach([("最近の種目・目標", recent)] + groups, id: \.0) { group in
+        ForEach([("最近の種目・目標", recent)] + Exercises.groups, id: \.0) { group in
           let names = group.1.filter {
             term.isEmpty || ($0 != term && $0.localizedStandardContains(term))
           }
